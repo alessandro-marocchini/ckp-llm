@@ -370,6 +370,36 @@
     .acc-good { color: var(--accent); }
     .acc-bad  { color: #c05a20; }
     [data-theme="dark"] .acc-bad { color: #f09060; }
+
+    /* ═══════════════════════════════════════
+       V2 MARKERS
+    ═══════════════════════════════════════ */
+    .v2 {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: .55rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      padding: .12em .45em;
+      border-radius: 3px;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--bg, #fff);
+      vertical-align: middle;
+      margin-left: .4rem;
+    }
+    .status {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: .58rem;
+      letter-spacing: .08em;
+      padding: .15em .5em;
+      border-radius: 3px;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .status.done { border-color: var(--accent); color: var(--accent); }
   </style>
 </head>
 
@@ -386,6 +416,7 @@
       <li><a href="#query">Query</a></li>
       <li><a href="#benchmarks">Benchmarks</a></li>
       <li><a href="#integration">Integration</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
       <li>
         <button class="ed-theme-toggle" id="themeToggle"
                 aria-label="Toggle theme">☀️</button>
@@ -420,6 +451,10 @@
         <div class="art-hero__meta-item">
           <span class="art-hero__meta-label">Published</span>
           <span class="art-hero__meta-value date">20 May 2026</span>
+        </div>
+        <div class="art-hero__meta-item">
+          <span class="art-hero__meta-label">Version</span>
+          <span class="art-hero__meta-value">v2.0 — updated 3 Dec 2026</span>
         </div>
         <div class="art-hero__meta-item">
           <span class="art-hero__meta-label">Format</span>
@@ -494,11 +529,12 @@
     <div class="container">
 
       <span class="section-number">02 — The Pattern</span>
-      <h2>Five additions.<br />Same files. Same workflow.</h2>
+      <h2>One compact header.<br />Same files. Same workflow.</h2>
 
-      <p>CKP adds five structured fields to the header of each knowledge file. No new tools. No new infrastructure. The same folder, the same Git workflow, the same "load into context" approach — just richer files.</p>
+      <p>CKP adds a structured header to each knowledge file. No new tools. No new infrastructure. The same folder, the same Git workflow, the same "load into context" approach — just richer files.</p>
+      <p>Version 2 keeps every v1 field and adds four optional ones, aimed at three goals: <strong>route more reliably</strong> (synonyms, negative keywords), <strong>load less per file</strong> (key facts and sections instead of whole files) and <strong>keep relationships honest over time</strong> (typed relations and content hashes). A v1 header is still a valid v2 header.</p>
 
-      <div class="art-h3">The five fields</div>
+      <div class="art-h3">The fields</div>
       <div class="tier-grid">
         <div class="tier-row header">
           <span>Field</span><span>Purpose</span><span>Max size</span><span>Benefit</span>
@@ -510,32 +546,106 @@
           <div class="tier-cell">Immediate answer without reading the full file</div>
         </div>
         <div class="tier-row">
+          <div class="tier-cell"><code>KEY_FACTS</code><span class="v2">v2</span></div>
+          <div class="tier-cell">The handful of facts most queries about this concept need</div>
+          <div class="tier-cell">3–5 bullets</div>
+          <div class="tier-cell">Answers mid-depth questions without the body</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>SECTIONS</code><span class="v2">v2</span></div>
+          <div class="tier-cell">Anchors of the body's sections, each with a 3–6 word hint</div>
+          <div class="tier-cell">Max 8</div>
+          <div class="tier-cell">Load one section instead of the whole file</div>
+        </div>
+        <div class="tier-row">
           <div class="tier-cell"><code>ANSWERS_WHEN</code></div>
           <div class="tier-cell">Keywords that signal this file is relevant</div>
           <div class="tier-cell">5–10 words</div>
-          <div class="tier-cell">Fast keyword routing — BM25-style</div>
+          <div class="tier-cell">Fast deterministic routing</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>ALIASES</code><span class="v2">v2</span></div>
+          <div class="tier-cell">Synonyms, other languages, abbreviations, user phrasings</div>
+          <div class="tier-cell">Max 10</div>
+          <div class="tier-cell">Recall: "sessione scaduta" finds "refresh token"</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>NOT_WHEN</code><span class="v2">v2</span></div>
+          <div class="tier-cell">Negative keywords: look-alike topics this file does <em>not</em> cover</div>
+          <div class="tier-cell">Max 5</div>
+          <div class="tier-cell">Precision: "LLM tokens" does not load JWT</div>
         </div>
         <div class="tier-row">
           <div class="tier-cell"><code>SIMILAR_HIGH</code></div>
-          <div class="tier-cell">Concepts this file directly depends on or extends</div>
+          <div class="tier-cell">Concepts this file directly depends on or extends, with a relation type</div>
           <div class="tier-cell">Max 3</div>
-          <div class="tier-cell">Always load these together</div>
+          <div class="tier-cell">Loaded together (depth 1)</div>
         </div>
         <div class="tier-row">
           <div class="tier-cell"><code>SIMILAR_MID</code></div>
-          <div class="tier-cell">Concepts in the same domain, often co-relevant</div>
+          <div class="tier-cell">Concepts in the same domain, often co-relevant, with a relation type</div>
           <div class="tier-cell">Max 5</div>
           <div class="tier-cell">Load conditionally based on query</div>
         </div>
         <div class="tier-row">
+          <div class="tier-cell"><code>CONFIDENCE</code></div>
+          <div class="tier-cell">How reliable the header is: <code>high</code>, <code>mid</code> or <code>low</code></div>
+          <div class="tier-cell">1 value</div>
+          <div class="tier-cell">With <code>low</code>, never answer from TLDR alone</div>
+        </div>
+        <div class="tier-row">
           <div class="tier-cell"><code>VALIDATED</code></div>
-          <div class="tier-cell">Timestamp per relationship, not per file</div>
-          <div class="tier-cell">YYYY-MM per entry</div>
-          <div class="tier-cell">Staleness detection at relationship level</div>
+          <div class="tier-cell">Date per relationship and per file, plus a short content hash of each target</div>
+          <div class="tier-cell">YYYY-MM@hash</div>
+          <div class="tier-cell">Deterministic staleness detection</div>
         </div>
       </div>
 
       <p>There is no <code>SIMILAR_LOW</code> field. Weak relationships add noise, not signal — the LLM infers them from content.</p>
+
+      <div class="art-h3">Typed relations <span class="v2">v2</span></div>
+      <p>In v1 a relationship only had a strength. In v2 each entry also says <em>what kind</em> of link it is. The type tells the LLM why a file is in context, and decides what happens when two files disagree.</p>
+      <div class="tier-grid">
+        <div class="tier-row header">
+          <span>Type</span><span>Meaning</span><span>Tier</span><span>Effect at query time</span>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>requires</code></div>
+          <div class="tier-cell">The target must be understood first</div>
+          <div class="tier-cell">HIGH</div>
+          <div class="tier-cell">Always loaded with the parent</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>extends</code></div>
+          <div class="tier-cell">This concept builds on or specialises the target</div>
+          <div class="tier-cell">HIGH</div>
+          <div class="tier-cell">Always loaded with the parent</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>uses</code></div>
+          <div class="tier-cell">Uses the target as a tool, data source or transport</div>
+          <div class="tier-cell">HIGH / MID</div>
+          <div class="tier-cell">Follows the tier</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>related</code></div>
+          <div class="tier-cell">Same domain, co-relevant, no dependency</div>
+          <div class="tier-cell">MID</div>
+          <div class="tier-cell">Loaded only if its keywords match</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>supersedes</code></div>
+          <div class="tier-cell">This file replaces the target (newer decision, new version)</div>
+          <div class="tier-cell">MID</div>
+          <div class="tier-cell">Target is <em>not</em> loaded unless the query asks for history</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>contradicts</code></div>
+          <div class="tier-cell">The two files make incompatible claims</div>
+          <div class="tier-cell">MID</div>
+          <div class="tier-cell">If both are loaded, the LLM must flag the conflict</div>
+        </div>
+      </div>
 
       <div class="art-h3">Why categorical tiers instead of decimal scores</div>
       <p>LLMs are significantly more consistent when classifying into categories than when assigning decimal scores. A score of <code>0.73</code> from one session may be <code>0.61</code> in another. But <strong>HIGH</strong> vs <strong>MID</strong> — with a fixed rubric and anchor examples — produces stable, reproducible results across any LLM and any session.</p>
@@ -580,22 +690,58 @@
 <pre><code><span class="cm">---</span>
 <span class="ck">CONCEPT:</span>      <span class="cv">JWT Authentication</span>
 <span class="ck">TLDR:</span>         <span class="cv">Stateless token-based auth — server signs a token, client stores and sends it.</span>
-<span class="ck">ANSWERS_WHEN:</span> <span class="cv">authentication, token, login, bearer, stateless, jwt, auth</span>
+<span class="ck">KEY_FACTS:</span>    <span class="cv">- Access token TTL 15 min, refresh token TTL 7 days
+              - Signed with RS256; public key served at /.well-known/jwks.json
+              - Refresh tokens are rotated on every use and stored hashed</span>
+<span class="ck">SECTIONS:</span>     <span class="cv">#signing (keys and algorithms), #validation (guards, claims),
+              #rotation (refresh flow), #revocation (logout, blacklist)</span>
 
-<span class="ck">SIMILAR_HIGH:</span> <span class="cv-high">oauth2:2025-03, refresh-token:2025-03, bearer-token:2025-03</span>
-<span class="ck">SIMILAR_MID:</span>  <span class="cv-mid">http-headers:2025-03, cors:2025-03, api-security:2025-03</span>
+<span class="ck">ANSWERS_WHEN:</span> <span class="cv">authentication, token, login, bearer, stateless, jwt, auth</span>
+<span class="ck">ALIASES:</span>      <span class="cv">autenticazione, sessione, access token, json web token, guard</span>
+<span class="ck">NOT_WHEN:</span>     <span class="cv">llm tokens, tokenizer, billing, payment</span>
+
+<span class="ck">SIMILAR_HIGH:</span> <span class="cv-high">oauth2:requires:2025-03@3f9a, refresh-token:extends:2025-03@a71c,
+              bearer-token:uses:2025-03@09bd</span>
+<span class="ck">SIMILAR_MID:</span>  <span class="cv-mid">http-headers:uses:2025-03@c2e1, cors:related:2025-03@77f0,
+              session-cookies:supersedes:2025-03@5d12</span>
 
 <span class="ck">CONFIDENCE:</span>   <span class="cv">high</span>
 <span class="ck">VALIDATED:</span>    <span class="cv">2025-03</span>
 <span class="cm">---</span>
 
 <span class="cm"># JWT Authentication
-Your normal content here. Nothing changes below the header.
-Write in Markdown, HTML, plain text — whatever fits your workflow.</span></code></pre>
+Your normal content here. Nothing changes below the header,
+except that sections listed in SECTIONS carry a matching anchor.
 
-      <div class="art-h3">Timestamp per relationship, not per file</div>
-      <p>The date on each SIMILAR entry (<code>oauth2:2025-03</code>) records when <em>that specific relationship</em> was last validated — not when the file was last touched. This makes staleness detectable at the relationship level, not just the file level.</p>
-      <p>If <code>oauth2</code> was updated after <code>2025-03</code>, that specific relationship is potentially stale and should be re-evaluated at next ingest. The rest of the file's relationships remain valid.</p>
+## Signing {#signing}
+...</span></code></pre>
+
+      <p>Entry syntax: <code>concept:type:YYYY-MM@hash</code>. The type and the hash are optional, so the v1 form <code>concept:YYYY-MM</code> is still accepted.</p>
+
+      <div class="art-h3">Date and hash per relationship, not per file</div>
+      <p>The date on each SIMILAR entry (<code>oauth2:requires:2025-03</code>) records when <em>that specific relationship</em> was last validated — not when the file was last touched. This makes staleness detectable at the relationship level, not just the file level.</p>
+      <p>In v1 staleness was inferred from dates, which is fragile: a file can be touched without its meaning changing, and month granularity hides same-month edits. In v2 each entry also stores <code>@hash</code>, the first 4 hex characters of a hash of the target's <code>TLDR</code> + <code>KEY_FACTS</code> at validation time. If the target's current hash differs, the relationship is stale. This check is plain code — no LLM involved — so a linter or CI job can run it on every commit.</p>
+
+      <div class="art-h3">Progressive disclosure <span class="v2">v2</span></div>
+      <p>v1 had two levels: TLDR or the whole file. v2 has four, and the router always stops at the lowest level that answers the query.</p>
+      <div class="art-flow">
+        <div class="art-flow-step">
+          <span class="art-flow-num">L0</span>
+          <span class="art-flow-text"><strong>Index entry</strong> — TLDR. Always in context. Answers "what is X?" questions.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">L1</span>
+          <span class="art-flow-text"><strong>Header</strong> — KEY_FACTS and SECTIONS. A few dozen tokens. Answers most factual questions.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">L2</span>
+          <span class="art-flow-text"><strong>One section</strong> — the anchor whose hint matches the query. Answers "how do I…" questions about one aspect.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">L3</span>
+          <span class="art-flow-text"><strong>Full file</strong> — only for broad questions, refactors, or when <code>CONFIDENCE</code> is <code>low</code>.</span>
+        </div>
+      </div>
 
       <div class="art-h3">The index file</div>
       <p>A single <code>index</code> file at the root of your knowledge base aggregates only the headers — no body content. It is the only file always loaded into context. Everything else is loaded on demand.</p>
@@ -605,17 +751,23 @@ Write in Markdown, HTML, plain text — whatever fits your workflow.</span></cod
 <span class="ck">CONCEPT:</span>      <span class="cv">jwt-authentication</span>
 <span class="ck">TLDR:</span>         <span class="cv">Stateless token-based auth — server signs a token, client stores and sends it.</span>
 <span class="ck">ANSWERS_WHEN:</span> <span class="cv">authentication, token, login, bearer, stateless, jwt</span>
+<span class="ck">ALIASES:</span>      <span class="cv">autenticazione, sessione, access token, json web token, guard</span>
+<span class="ck">NOT_WHEN:</span>     <span class="cv">llm tokens, tokenizer, billing, payment</span>
 <span class="cm">---</span>
 
 <span class="cm">---</span>
 <span class="ck">CONCEPT:</span>      <span class="cv">oauth2</span>
 <span class="ck">TLDR:</span>         <span class="cv">Delegated authorisation framework. Issues access tokens on behalf of users.</span>
 <span class="ck">ANSWERS_WHEN:</span> <span class="cv">oauth, authorization, delegate, scope, grant, flow</span>
+<span class="ck">ALIASES:</span>      <span class="cv">autorizzazione, social login, sso</span>
 <span class="cm">---</span>
 
-<span class="cm">... one header block per file. No body content.</span></code></pre>
+<span class="cm">... one routing block per file. No body content, no KEY_FACTS, no relations.</span></code></pre>
 
-      <p>The index stays small regardless of knowledge base size because it contains only the five header fields — never the concept body. With 50 files, it remains a few hundred lines.</p>
+      <p>The index carries only the routing fields — <code>CONCEPT</code>, <code>TLDR</code>, <code>ANSWERS_WHEN</code>, <code>ALIASES</code>, <code>NOT_WHEN</code> — never the body. Relations and key facts stay in each file's header, read only once the file is selected. With 50 files, the index remains a few hundred lines.</p>
+
+      <div class="art-h3">Hierarchical index for large bases <span class="v2">v2</span></div>
+      <p>Every entry costs roughly 50–80 tokens, so at 200 files the index alone reaches 10–16k tokens — the very noise CKP is meant to remove. Above about 100 files, split it: a root <code>index</code> lists one entry per <strong>domain</strong> (auth, data sources, reporting…), and each domain has its own sub-index. The router reads the root, picks one or two domains, then reads only their sub-indexes. The always-loaded part stays roughly constant as the base grows.</p>
 
     </div>
   </section>
@@ -645,13 +797,33 @@ Write in Markdown, HTML, plain text — whatever fits your workflow.</span></cod
         </div>
         <div class="art-flow-step">
           <span class="art-flow-num">03</span>
-          <span class="art-flow-text">LLM writes the updated header into the file: <code>SIMILAR_HIGH</code>, <code>SIMILAR_MID</code>, timestamps, <code>VALIDATED</code>.</span>
+          <span class="art-flow-text">LLM writes the updated header into the file: <code>TLDR</code>, <code>KEY_FACTS</code>, <code>SECTIONS</code>, <code>ALIASES</code>, <code>NOT_WHEN</code>, typed <code>SIMILAR_HIGH</code> / <code>SIMILAR_MID</code>, dates, <code>VALIDATED</code>.</span>
         </div>
         <div class="art-flow-step">
           <span class="art-flow-num">04</span>
-          <span class="art-flow-text">LLM updates the index with the new header block. No other files are touched.</span>
+          <span class="art-flow-text">LLM reviews the <strong>miss log</strong> (see Query time) for entries pointing at this file, and promotes recurring phrasings into <code>ALIASES</code>.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">05</span>
+          <span class="art-flow-text">LLM updates the index with the new routing block. No other knowledge files are touched.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">06</span>
+          <span class="art-flow-text"><strong>Code, not the LLM,</strong> computes the <code>@hash</code> values and runs the linter. Ingest is not finished until the linter passes.</span>
         </div>
       </div>
+
+      <div class="art-h3">Split the work: semantic vs deterministic <span class="v2">v2</span></div>
+      <p>v1 trusted the ingest discipline of the agent. If a hook was skipped, relationships silently aged. v2 keeps the LLM for what only it can do — classifying relationships, writing TLDRs and key facts — and moves everything checkable into a small linter that runs on every commit:</p>
+      <ul class="rules">
+        <li data-n="L1">Every knowledge file has a header with <code>CONCEPT</code>, <code>TLDR</code>, <code>ANSWERS_WHEN</code>.</li>
+        <li data-n="L2">Caps respected: HIGH ≤ 3, MID ≤ 5, ALIASES ≤ 10, NOT_WHEN ≤ 5, SECTIONS ≤ 8.</li>
+        <li data-n="L3">Every relation points to an existing concept (no orphans) and uses a known type.</li>
+        <li data-n="L4">Every anchor in <code>SECTIONS</code> exists in the body.</li>
+        <li data-n="L5">Hash mismatch on any relation → reported as stale, listed for the next ingest.</li>
+        <li data-n="L6">Index and headers agree: same concepts, same routing fields.</li>
+        <li data-n="L7">Warnings: <code>requires</code> cycles, a keyword in both <code>ANSWERS_WHEN</code> and <code>NOT_WHEN</code>, the same keyword shared by more than 3 files (too generic to route).</li>
+      </ul>
 
       <div class="art-h3">The fixed rubric — copy this into your ingest prompt</div>
       <div class="code-label">ingest prompt — rubric block</div>
@@ -670,12 +842,25 @@ using exactly these three tiers:</span>
 <span class="cv">NONE — loosely related or rarely co-relevant. Do not store.
      Anchor: jwt ↔ database = NONE
 
+For every stored relation, also pick exactly one type:
+  requires    — target must be understood first        (HIGH)
+  extends     — this concept builds on the target      (HIGH)
+  uses        — target is a tool, data source, transport (HIGH or MID)
+  related     — same domain, no dependency              (MID)
+  supersedes  — this file replaces the target           (MID)
+  contradicts — the two files make incompatible claims  (MID)
+
 Rules:
 - SIMILAR_HIGH: select at most 3. If fewer qualify, write fewer.
 - SIMILAR_MID:  select at most 5. If fewer qualify, write fewer.
 - Do not store NONE relationships.
-- Append today's date (YYYY-MM) to each entry: concept:YYYY-MM
-- Only update the header. Do not modify the body content.</span></code></pre>
+- Entry format: concept:type:YYYY-MM (the @hash is added by the linter).
+- KEY_FACTS: 3–5 facts a reader would most often need. No opinions.
+- ALIASES: synonyms, other languages, abbreviations, phrasings
+  found in the miss log. Max 10.
+- NOT_WHEN: look-alike topics this file does not cover. Max 5.
+- Only update the header. Do not modify the body content,
+  except to add anchors for SECTIONS.</span></code></pre>
 
       <div class="art-h3">Using in AGENT.md</div>
       <p>For coding agents like Claude Code, add this rule to your <code>AGENT.md</code>. The agent treats it as a mandatory step after every file write inside your knowledge folder.</p>
@@ -688,9 +873,13 @@ Whenever you create or modify a file inside /knowledge/:
 1. Re-read the file you just wrote.
 2. Apply the CKP ingest rubric (see below) to classify
    relationships against the current index.
-3. Update the file header: SIMILAR_HIGH (max 3),
-   SIMILAR_MID (max 5), timestamps, VALIDATED.
-4. Update /knowledge/index with the new header block.
+3. Update the file header: TLDR, KEY_FACTS, SECTIONS,
+   ALIASES, NOT_WHEN, typed SIMILAR_HIGH (max 3),
+   typed SIMILAR_MID (max 5), dates, VALIDATED.
+4. Check /knowledge/ckp-misses.md for entries about this
+   concept and promote recurring phrasings into ALIASES.
+5. Update /knowledge/index with the new routing block.
+6. Run the linter (e.g. `ckp lint`). Fix every error.
 
 This step is part of the task. It is not optional.
 
@@ -706,38 +895,62 @@ This step is part of the task. It is not optional.
       <span class="section-number">05 — Query Time</span>
       <h2>Load less. Answer faster.<br />Zero computation.</h2>
 
-      <p>At query time the LLM performs no semantic computation. It reads pre-compiled structure and routes accordingly.</p>
+      <p>At query time the LLM performs no relationship computation. It reads pre-compiled structure and routes accordingly.</p>
 
       <div class="art-flow">
         <div class="art-flow-step">
           <span class="art-flow-num">01</span>
-          <span class="art-flow-text"><strong>Load index only.</strong> The index contains all TLDRs and ANSWERS_WHEN keywords. It is always in context. Body files are not.</span>
+          <span class="art-flow-text"><strong>Load index only.</strong> The index contains all TLDRs and routing keywords. It is always in context. Body files are not.</span>
         </div>
         <div class="art-flow-step">
-          <span class="art-flow-num">02</span>
-          <span class="art-flow-text"><strong>Keyword match.</strong> Query terms are matched against ANSWERS_WHEN across all index entries. Relevant files are identified in one pass.</span>
+          <span class="art-flow-num">02a</span>
+          <span class="art-flow-text"><strong>Keyword match.</strong> Query terms are matched against <code>ANSWERS_WHEN</code> and <code>ALIASES</code>. Entries whose <code>NOT_WHEN</code> matches are dropped. Cheap, deterministic, explainable.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">02b</span>
+          <span class="art-flow-text"><strong>TLDR judgement</strong> <span class="v2">v2</span> — only if step 02a returns zero matches, or only matches on a single generic keyword. The LLM reads the TLDRs already in context and picks the files that fit. No extra tokens are loaded: the index is already there.</span>
         </div>
         <div class="art-flow-step">
           <span class="art-flow-num">03</span>
-          <span class="art-flow-text"><strong>Load matched files + their SIMILAR_HIGH.</strong> Files that match the query are loaded. Their SIMILAR_HIGH entries are loaded unconditionally — they are always needed together.</span>
+          <span class="art-flow-text"><strong>Load matched files + their SIMILAR_HIGH, depth 1.</strong> HIGH relations of the matched files are loaded; HIGH relations of <em>those</em> files are not. Without this limit, chains of HIGH links pull the whole base back into context.</span>
         </div>
         <div class="art-flow-step">
           <span class="art-flow-num">04</span>
-          <span class="art-flow-text"><strong>Load SIMILAR_MID if relevant.</strong> MID entries are loaded only if the query also relates to their domain. Checked against ANSWERS_WHEN of each MID candidate.</span>
+          <span class="art-flow-text"><strong>Load SIMILAR_MID if relevant.</strong> MID entries are loaded only if the query also matches their routing keywords. Targets of <code>supersedes</code> are skipped unless the query asks about history.</span>
         </div>
         <div class="art-flow-step">
           <span class="art-flow-num">05</span>
-          <span class="art-flow-text"><strong>TLDR first.</strong> If the TLDR in the index already answers the query, the full file may not need to be read. Speed gain for simple queries.</span>
+          <span class="art-flow-text"><strong>Lowest level first.</strong> For each selected file, read L1 (KEY_FACTS) before anything else; go to L2 (one section) or L3 (full file) only if needed. With <code>CONFIDENCE: low</code>, skip straight to L3.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">06</span>
+          <span class="art-flow-text"><strong>Respect the budget.</strong> If the selection exceeds the token budget, drop in this order: MID files, then HIGH files down to L1, then matched files down to L2.</span>
         </div>
       </div>
 
       <div class="ed-callout">
         <span class="ed-callout__title">Result</span>
-        <p>A query that previously loaded <strong>20 files</strong> now loads <strong>2–4</strong>. Context is denser, response quality is higher, and no vector database or embedding model was invoked at any point.</p>
+        <p>A query that previously loaded <strong>20 files</strong> now loads <strong>2–4</strong> — and often only their key facts or one section. Context is denser, and no vector database or embedding model was invoked at any point.</p>
       </div>
 
+      <div class="art-h3">Zero matches: out of domain, or a miss? <span class="v2">v2</span></div>
+      <p>In v1, zero matches meant "load nothing". That is the right answer for an out-of-domain question, and the wrong one when the knowledge is there but the keywords missed it. The two cases look identical from outside, so v2 asks the LLM to tell them apart explicitly:</p>
+      <ul class="rules">
+        <li data-n="OUT">Out of domain — no TLDR is plausibly related. Answer that the knowledge base does not cover this, without inventing connections.</li>
+        <li data-n="MISS">Miss — a TLDR fits even though no keyword matched. Load that file through step 02b, and append one line to the miss log.</li>
+      </ul>
+      <div class="code-label">knowledge/ckp-misses.md — append-only</div>
+<pre><code><span class="cv">2026-11-14 | "perché l'utente viene sloggato dopo 15 minuti?" | → jwt-authentication | via TLDR
+2026-11-20 | "sessione scaduta"                            | → jwt-authentication | via TLDR
+2026-11-21 | "fatturazione stripe"                         | → none               | out of domain</span></code></pre>
+      <p>At the next ingest of <code>jwt-authentication</code>, "sloggato" and "sessione scaduta" become <code>ALIASES</code>. Routing keywords improve with real usage instead of depending only on what the author imagined at write time.</p>
+
       <div class="art-h3">Staleness at query time</div>
-      <p>Query time is <strong>read-only</strong>. The LLM never writes during a query. If it notices a relationship timestamp is older than the target file's <code>VALIDATED</code> date, it notes this internally but still loads the most recent version of the file. Re-evaluation happens at the next ingest — not now.</p>
+      <p>Query time is <strong>read-only for knowledge</strong>. The LLM never edits knowledge files or the index during a query; the only write allowed is one appended line in the miss log. If a relation's <code>@hash</code> no longer matches its target, the LLM notes it, still loads the current version of the target, and re-evaluation happens at the next ingest — not now.</p>
+
+      <div class="art-h3">Pair it with prompt caching <span class="v2">v2</span></div>
+      <p>The index is a stable prefix that changes only at ingest, which makes it an ideal candidate for the prompt caching offered by major LLM APIs, where cached input is billed at a fraction of the normal price. Two practical rules: put the index at the very start of the context, and load selected files in a fixed order (alphabetical by concept) so repeated queries share the longest possible cached prefix.</p>
+      <p>This cuts both ways, and honesty requires saying so: caching also makes "load everything" cheaper. Cost comparisons should therefore be made against a cached baseline, not an uncached one. The quality argument — less noise, fewer hallucinated connections — is unaffected by caching.</p>
 
     </div>
   </section>
@@ -751,19 +964,34 @@ This step is part of the task. It is not optional.
 
       <div class="art-h3">Coding agent — authentication module</div>
       <div class="code-label">Query: "how do I implement refresh token rotation?"</div>
-<pre><code><span class="cm">Index scan:</span>
-  <span class="cv">"refresh" + "token" → matches jwt-authentication</span>
+<pre><code><span class="cm">Index scan (02a):</span>
+  <span class="cv">"refresh" + "token" → matches jwt-authentication
+  NOT_WHEN check      → no exclusion</span>
 
 <span class="cm">Load:</span>
-  <span class="cv-high">jwt-authentication          ← query match</span>
-  <span class="cv-high">oauth2:HIGH                 ← always load with jwt</span>
-  <span class="cv-high">refresh-token:HIGH          ← always load with jwt</span>
-  <span class="cv-mid">http-headers:MID            ← relevant to token transport</span>
+  <span class="cv-high">jwt-authentication     L2 #rotation   ← query match, one section</span>
+  <span class="cv-high">refresh-token          L3 full        ← HIGH extends, core of the question</span>
+  <span class="cv-high">oauth2                 L1 key facts   ← HIGH requires, background only</span>
+  <span class="cv-mid">http-headers           L1 key facts   ← MID uses, token transport</span>
 
 <span class="cm">Skip:</span>
-  <span class="cv">cors, api-security, database, cryptography ← not relevant</span>
+  <span class="cv">session-cookies        ← superseded by jwt-authentication
+  cors, api-security, database, cryptography ← not relevant</span>
 
-<span class="cm">Result: 4 files loaded instead of 18.</span></code></pre>
+<span class="cm">Result: 4 files selected instead of 18, two of them read only at L1.</span></code></pre>
+
+      <div class="code-label">Query: "why do users get logged out after 15 minutes?"</div>
+<pre><code><span class="cm">Index scan (02a):</span>
+  <span class="cv">no keyword match</span>
+
+<span class="cm">TLDR judgement (02b):</span>
+  <span class="cv">jwt-authentication TLDR fits → load at L1
+  KEY_FACTS: "Access token TTL 15 min" → answers the question</span>
+
+<span class="cm">Miss log:</span>
+  <span class="cv">+ "logged out after 15 minutes" → jwt-authentication | via TLDR</span>
+
+<span class="cm">Result: 1 file at L1. In v1 this query loaded nothing.</span></code></pre>
 
       <div class="art-h3">Civic intelligence platform — territorial security</div>
       <div class="code-label">knowledge/sicurezza-territoriale</div>
@@ -771,9 +999,13 @@ This step is part of the task. It is not optional.
 <span class="ck">CONCEPT:</span>      <span class="cv">sicurezza-territoriale</span>
 <span class="ck">TLDR:</span>         <span class="cv">Crime statistics by geographic area via ISTAT SDMX API, with trend and anomaly detection.</span>
 <span class="ck">ANSWERS_WHEN:</span> <span class="cv">crime, security, reati, statistics, ISTAT, territory, area, criminalità</span>
+<span class="ck">ALIASES:</span>      <span class="cv">furti, rapine, delitti denunciati, sicurezza urbana, crime rate</span>
+<span class="ck">NOT_WHEN:</span>     <span class="cv">cybersecurity, api security, password</span>
 
-<span class="ck">SIMILAR_HIGH:</span> <span class="cv-high">istat-sdmx-api:2025-04, geographic-filtering:2025-04, crime-statistics:2025-04</span>
-<span class="ck">SIMILAR_MID:</span>  <span class="cv-mid">sentiment-analysis:2025-04, civis-reporting:2025-04, anomaly-detection:2025-04</span>
+<span class="ck">SIMILAR_HIGH:</span> <span class="cv-high">istat-sdmx-api:uses:2025-04, geographic-filtering:uses:2025-04,
+              crime-statistics:extends:2025-04</span>
+<span class="ck">SIMILAR_MID:</span>  <span class="cv-mid">sentiment-analysis:related:2025-04, civis-reporting:related:2025-04,
+              anomaly-detection:uses:2025-04</span>
 
 <span class="ck">CONFIDENCE:</span>   <span class="cv">high</span>
 <span class="ck">VALIDATED:</span>    <span class="cv">2025-04</span>
@@ -781,13 +1013,14 @@ This step is part of the task. It is not optional.
 
       <div class="code-label">Query: "quanti reati a Fiumicino nel 2023?"</div>
 <pre><code><span class="cm">Index scan:</span>
-  <span class="cv">"reati" + "Fiumicino" → matches sicurezza-territoriale</span>
+  <span class="cv">"reati" → matches sicurezza-territoriale
+  "Fiumicino" → place name, no entry of its own</span>
 
 <span class="cm">Load:</span>
   <span class="cv-high">sicurezza-territoriale     ← query match</span>
-  <span class="cv-high">istat-sdmx-api:HIGH        ← data source, always needed</span>
-  <span class="cv-high">geographic-filtering:HIGH  ← "Fiumicino" signals location</span>
-  <span class="cv-mid">civis-reporting:MID        ← civic context, conditionally relevant</span>
+  <span class="cv-high">istat-sdmx-api:HIGH        ← uses: data source, always needed</span>
+  <span class="cv-high">geographic-filtering:HIGH  ← uses: the place name needs a filter</span>
+  <span class="cv-mid">civis-reporting:MID        ← related, loaded at L1 only</span>
 
 <span class="cm">Skip:</span>
   <span class="cv">rag-chat, multilingual-support, social-analytics</span></code></pre>
@@ -800,8 +1033,9 @@ This step is part of the task. It is not optional.
     <div class="container">
 
       <span class="section-number">07 — Benchmarks</span>
-      <h2>Measured results on<br />real codebases.</h2>
+      <h2>Measured results on<br />a real codebase.</h2>
 
+      <p>These figures measure <strong>CKP v1</strong>. The v2 additions have not been benchmarked yet; the protocol for doing so is described at the end of this section.</p>
       <p>The following benchmark was run on a real NestJS codebase (Mentat — a civic intelligence platform) using Claude Sonnet. Two environments were compared: Environment A loaded all knowledge files with no routing (no CKP); Environment B used full CKP routing. Each of 5 queries was run 3 times per environment.</p>
 
       <div class="ed-stats" style="margin: 3rem 0;">
@@ -815,7 +1049,7 @@ This step is part of the task. It is not optional.
         </div>
         <div class="ed-stat">
           <span class="ed-stat__number">100%</span>
-          <span class="ed-stat__label">Accuracy with CKP</span>
+          <span class="ed-stat__label">Accuracy with CKP (15 runs)</span>
         </div>
         <div class="ed-stat">
           <span class="ed-stat__number">$0</span>
@@ -899,7 +1133,40 @@ This step is part of the task. It is not optional.
           <div class="tier-cell">$2,865</div>
         </div>
       </div>
-      <p>Based on 3,182 tokens saved per query. Model: Claude Sonnet (Thinking). Date: 2026-05-20.</p>
+      <p>Based on 3,182 tokens saved per query. Model: Claude Sonnet (Thinking). Date: 2026-05-20. Input tokens only, no prompt caching on either side — with caching enabled on both, the absolute saving would be smaller.</p>
+
+      <div class="art-h3">What this benchmark does not prove yet</div>
+      <ul class="rules">
+        <li data-n="—">One codebase, 5 queries, 3 runs each: 15 answers per environment. Enough to show a direction, not to establish a rate.</li>
+        <li data-n="—">The 30-file row is a projection, not a measurement.</li>
+        <li data-n="—">The baseline is "load everything". It is not compared with RAG, with a cached baseline, or with an LLM choosing files from the index without keywords.</li>
+        <li data-n="—">Routing precision and recall were not measured separately from answer quality.</li>
+        <li data-n="—">One model. Consistency of the rubric across LLMs is claimed, not measured.</li>
+      </ul>
+
+      <div class="art-h3">Benchmark v2 protocol <span class="v2">planned</span></div>
+      <div class="art-flow">
+        <div class="art-flow-step">
+          <span class="art-flow-num">01</span>
+          <span class="art-flow-text"><strong>Gold set.</strong> 50–100 queries, each labelled with the files actually needed to answer it. Include synonyms, other-language phrasings, out-of-domain and look-alike queries.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">02</span>
+          <span class="art-flow-text"><strong>Routing metrics.</strong> Precision and recall of the selected files against the gold labels, reported for 02a alone and for 02a + 02b.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">03</span>
+          <span class="art-flow-text"><strong>Six environments.</strong> Load everything · load everything with prompt caching · RAG with embeddings · LLM picks files from the index (no keywords) · CKP v1 · CKP v2.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">04</span>
+          <span class="art-flow-text"><strong>Blind grading.</strong> Answers graded without knowing the environment, by a person or a separate model, against reference answers.</span>
+        </div>
+        <div class="art-flow-step">
+          <span class="art-flow-num">05</span>
+          <span class="art-flow-text"><strong>Breadth.</strong> At least two hosted models and one local model; real knowledge bases of 30+ and 100+ files; input tokens, output tokens, cost with and without caching, latency.</span>
+        </div>
+      </div>
 
     </div>
   </section>
@@ -925,8 +1192,9 @@ This step is part of the task. It is not optional.
 <span class="ck">CONCEPT:</span>      <span class="cv">prescient</span>
 <span class="ck">TLDR:</span>         <span class="cv">Predictive analytics engine with ISTAT SDMX data and social sentiment.</span>
 <span class="ck">ANSWERS_WHEN:</span> <span class="cv">analytics, predictive, ISTAT, trend, forecast, anomaly, dati</span>
-<span class="ck">SIMILAR_HIGH:</span> <span class="cv-high">mentat:2025-04, istat-sdmx:2025-04</span>
-<span class="ck">SIMILAR_MID:</span>  <span class="cv-mid">civis:2025-04, social-analytics:2025-04, rag-chat:2025-04</span>
+<span class="ck">ALIASES:</span>      <span class="cv">previsioni, andamento, serie storiche</span>
+<span class="ck">SIMILAR_HIGH:</span> <span class="cv-high">mentat:extends:2025-04, istat-sdmx:uses:2025-04</span>
+<span class="ck">SIMILAR_MID:</span>  <span class="cv-mid">civis:related:2025-04, social-analytics:uses:2025-04, rag-chat:related:2025-04</span>
 <span class="ck">CONFIDENCE:</span>   <span class="cv">high</span>
 <span class="ck">VALIDATED:</span>    <span class="cv">2025-04</span>
 
@@ -947,11 +1215,13 @@ This step is part of the task. It is not optional.
           <div class="compare-item">Agent infers which other files are needed</div>
         </div>
         <div class="compare-box highlight">
-          <span class="compare-title">Memory bank + CKP</span>
-          <div class="compare-item">Read <code>_index.md</code> (TLDR + ANSWERS_WHEN included)</div>
-          <div class="compare-item">Match query against ANSWERS_WHEN</div>
-          <div class="compare-item">Load matched file + SIMILAR_HIGH automatically</div>
+          <span class="compare-title">Memory bank + CKP v2</span>
+          <div class="compare-item">Read <code>_index.md</code> (TLDR + routing keywords)</div>
+          <div class="compare-item">Match query against ANSWERS_WHEN + ALIASES, minus NOT_WHEN</div>
+          <div class="compare-item">No match → judge TLDRs, log the miss</div>
+          <div class="compare-item">Load matched file + SIMILAR_HIGH (depth 1)</div>
           <div class="compare-item">Load SIMILAR_MID only if query domain matches</div>
+          <div class="compare-item">Read the lowest level that answers (L1 → L3)</div>
         </div>
       </div>
 
@@ -996,6 +1266,12 @@ This step is part of the task. It is not optional.
           <div class="tier-cell"></div>
           <div class="tier-cell">Architectural archive. Loaded on demand, not by routing.</div>
         </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>ckp-misses.md</code><span class="v2">v2</span></div>
+          <div class="tier-cell"><span class="tier" style="background:var(--surface-2);color:var(--text-dim)">NO</span></div>
+          <div class="tier-cell"></div>
+          <div class="tier-cell">Append-only miss log. Written at query time, read only at ingest.</div>
+        </div>
       </div>
 
       <div class="art-h3">The AGENT.md rule to add</div>
@@ -1015,21 +1291,36 @@ Fai assunzioni ragionevoli. Dichiarale in una riga.
 ---
 
 ### ROUTING — Caricamento selettivo
-1. Confronta keyword della query con ANSWERS_WHEN.
-2. Carica il file con più match + tutti i SIMILAR_HIGH.
-3. Carica SIMILAR_MID solo se ANSWERS_WHEN matcha la query.
-4. Se il TLDR risponde già, non caricare il file completo.
+1. Confronta le keyword della query con ANSWERS_WHEN e ALIASES.
+   Scarta le voci il cui NOT_WHEN matcha la query.
+2. Nessun match, o match solo su keyword generiche →
+   scegli dai TLDR dell'indice. Se un TLDR è pertinente,
+   caricalo e aggiungi una riga a memory-bank/ckp-misses.md:
+   data | query | → concept | via TLDR
+   Se nessun TLDR è pertinente → fuori dominio: dillo,
+   senza inventare collegamenti.
+3. Carica i file con match + i loro SIMILAR_HIGH (solo profondità 1).
+4. Carica SIMILAR_MID solo se ANSWERS_WHEN/ALIASES matcha la query.
+   Salta i target di "supersedes" salvo domande sullo storico.
+5. Leggi il livello più basso che basta: KEY_FACTS → sezione
+   → file intero. Con CONFIDENCE: low leggi il file intero.
+6. Se due file caricati sono legati da "contradicts", segnalalo.
 
-Dichiara: [CKP: caricati X/Y file — match: [nome] via [keyword]]
+Dichiara: [CKP: X/Y file — match: [nome] via [keyword|TLDR] — livello: L1/L2/L3]
 
 ---
 
 ### UPDATE — Aggiornamento knowledge base
 Ogni volta che crei/modifichi un file in memory-bank/projects/:
-- HIGH: dipendenze dirette. Max 3. concept:YYYY-MM
-- MID:  stesso dominio. Max 5. concept:YYYY-MM
-1. Aggiorna header CKP del file (solo header, non il corpo).
-2. Aggiorna riga in memory-bank/_index.md.
+- HIGH: dipendenze dirette. Max 3. concept:tipo:YYYY-MM
+- MID:  stesso dominio. Max 5. concept:tipo:YYYY-MM
+- tipi: requires, extends, uses, related, supersedes, contradicts
+1. Aggiorna header CKP (TLDR, KEY_FACTS, SECTIONS, ALIASES,
+   NOT_WHEN, relazioni). Nel corpo solo le ancore delle sezioni.
+2. Promuovi in ALIASES le frasi ricorrenti di ckp-misses.md
+   che puntano a questo file.
+3. Aggiorna la riga in memory-bank/_index.md.
+4. Esegui il linter e correggi ogni errore.
 Questo step è parte del task. Non chiudere senza averlo completato.</span></code></pre>
 
     </div>
@@ -1050,6 +1341,8 @@ Questo step è parte del task. Non chiudere senza averlo completato.</span></cod
         <li data-n="R4">Do not store <code>SIMILAR_LOW</code>. Weak relationships are noise, not signal.</li>
         <li data-n="R5">Every SIMILAR entry carries a timestamp: <code>concept:YYYY-MM</code>.</li>
         <li data-n="R6">Relationships are unidirectional — each file declares its own outgoing relationships only.</li>
+        <li data-n="R16">Every relation carries one type: requires, extends, uses, related, supersedes, contradicts. <span class="v2">v2</span></li>
+        <li data-n="R17">ALIASES ≤ 10, NOT_WHEN ≤ 5, KEY_FACTS 3–5, SECTIONS ≤ 8, each anchor present in the body. <span class="v2">v2</span></li>
       </ul>
 
       <div class="art-h3">Ingest rules</div>
@@ -1057,16 +1350,20 @@ Questo step è parte del task. Non chiudere senza averlo completato.</span></cod
         <li data-n="R7">Ingest runs every time a knowledge file is created or modified.</li>
         <li data-n="R8">The fixed rubric must be included verbatim in every ingest prompt.</li>
         <li data-n="R9">Ingest updates only the file being ingested and the index. No cascading updates.</li>
-        <li data-n="R10">The index contains only header blocks — never body content.</li>
+        <li data-n="R10">The index contains only routing fields — never body content, key facts or relations.</li>
+        <li data-n="R18">Hashes and structural checks are computed by code, not by the LLM. Ingest ends only when the linter passes. <span class="v2">v2</span></li>
+        <li data-n="R19">Above ~100 files, the index is split into a root index of domains and one sub-index per domain. <span class="v2">v2</span></li>
       </ul>
 
       <div class="art-h3">Query time rules</div>
       <ul class="rules">
-        <li data-n="R11">Query time is read-only. The LLM never writes during a query.</li>
-        <li data-n="R12">The index is always in context. Body files are loaded on demand.</li>
-        <li data-n="R13">SIMILAR_HIGH files are always loaded alongside their parent.</li>
-        <li data-n="R14">SIMILAR_MID files are loaded only if relevant to the current query.</li>
+        <li data-n="R11">Query time never modifies knowledge files or the index. The only permitted write is one appended line in the miss log.</li>
+        <li data-n="R12">The index is always in context, as the first block of the prompt. Body files are loaded on demand, in a fixed order.</li>
+        <li data-n="R13">SIMILAR_HIGH files are always loaded alongside their parent — depth 1 only.</li>
+        <li data-n="R14">SIMILAR_MID files are loaded only if relevant to the current query. Superseded targets are skipped unless history is asked.</li>
         <li data-n="R15">Staleness is noted but not acted upon at query time. Re-evaluated at next ingest.</li>
+        <li data-n="R20">Zero keyword matches → TLDR judgement. The LLM states whether the query is out of domain or a miss. <span class="v2">v2</span></li>
+        <li data-n="R21">Read the lowest disclosure level that answers (L0 → L3), within a token budget. <span class="v2">v2</span></li>
       </ul>
 
     </div>
@@ -1085,11 +1382,11 @@ Questo step è parte del task. Non chiudere senza averlo completato.</span></cod
       </div>
       <div class="faq-item">
         <div class="faq-q">Do the SIMILAR scores need to be re-computed if I use a different LLM?</div>
-        <div class="faq-a">Not necessarily. The fixed rubric with anchor examples produces consistent results across major LLMs. If you switch LLMs, a re-ingest pass is recommended but not urgent — the tier categories are stable enough to be useful even across model changes.</div>
+        <div class="faq-a">Probably not urgently. Categories with a fixed rubric and anchor examples are expected to be more stable across models than decimal scores — but cross-model consistency has not been measured yet; it is part of the benchmark v2 protocol. If you switch LLMs, a re-ingest pass is recommended.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">What happens if a concept belongs to two SIMILAR_HIGH groups?</div>
-        <div class="faq-a">This is expected and fine. Each file independently declares its outgoing relationships. If <code>oauth2</code> is HIGH for both <code>jwt</code> and <code>pkce</code>, both files declare it independently. At query time, whichever file is matched first will trigger loading <code>oauth2</code>.</div>
+        <div class="faq-a">This is expected and fine. Each file independently declares its outgoing relationships. If <code>oauth2</code> is HIGH for both <code>jwt</code> and <code>pkce</code>, both files declare it independently. At query time <code>oauth2</code> is loaded once, even if several matched files point to it; if the token budget is tight, it is read at the lowest level (L1) any of them needs.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">Is there a minimum number of files where this makes sense?</div>
@@ -1101,7 +1398,75 @@ Questo step è parte del task. Non chiudere senza averlo completato.</span></cod
       </div>
       <div class="faq-item">
         <div class="faq-q">What does "unidirectional relationships" mean in practice?</div>
-        <div class="faq-a">File A may list B as HIGH, while B lists A as MID — or not at all. This is intentional. Each file describes its own view of the knowledge space. Asymmetric relationships often reflect real semantic asymmetry.</div>
+        <div class="faq-a">File A may list B as HIGH, while B lists A as MID — or not at all. This is intentional. Each file describes its own view of the knowledge space. Asymmetric relationships often reflect real semantic asymmetry: <code>refresh-token</code> <em>extends</em> <code>jwt</code>, but <code>jwt</code> does not need <code>refresh-token</code> to be understood.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Are v1 headers still valid?</div>
+        <div class="faq-a">Yes. Every v2 field is optional. An entry without a type is treated as <code>requires</code> in SIMILAR_HIGH and <code>related</code> in SIMILAR_MID; an entry without a hash is simply checked by date, as in v1. You can migrate file by file at the next ingest.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Isn't the TLDR judgement step just "an LLM choosing files"?</div>
+        <div class="faq-a">Yes, and that is the point: the index is already in context, so asking the model to pick from it costs almost nothing. CKP uses it as a fallback, not as the main router, because keyword routing is deterministic and explainable — you can see exactly why a file was loaded. Whether the fallback should become the default is one of the questions benchmark v2 is designed to answer.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Does prompt caching make CKP pointless?</div>
+        <div class="faq-a">It narrows the cost gap, not the quality gap. A cached "load everything" prompt is cheaper, but the model still reads 20 files to answer a question about 3, and the v1 benchmark suggests that extra context is where hallucinated connections come from. CKP and caching work best together: a cached index plus a small routed selection.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ 11 — CHANGELOG & ROADMAP ═══════════ -->
+  <section id="roadmap" class="art-section">
+    <div class="container">
+
+      <span class="section-number">11 — Changelog &amp; Roadmap</span>
+      <h2>What changed,<br />and what comes next.</h2>
+
+      <div class="art-h3">v2.0 — 3 December 2026</div>
+      <ul class="rules">
+        <li data-n="+">Routing: <code>ALIASES</code> and <code>NOT_WHEN</code>; TLDR judgement as fallback; explicit out-of-domain vs miss.</li>
+        <li data-n="+">Fewer tokens: <code>KEY_FACTS</code>, <code>SECTIONS</code>, four disclosure levels, depth-1 expansion, token budget.</li>
+        <li data-n="+">Relationships: six relation types, including <code>supersedes</code> and <code>contradicts</code>.</li>
+        <li data-n="+">Maintenance: content hash per relation, deterministic linter, miss log feeding ALIASES.</li>
+        <li data-n="+">Scale: hierarchical index above ~100 files; prompt-caching guidance.</li>
+        <li data-n="+">Honesty: benchmark limits stated, cross-model consistency marked as unmeasured.</li>
+      </ul>
+
+      <div class="art-h3">v1.0 — 20 May 2026</div>
+      <ul class="rules">
+        <li data-n="·">Header with TLDR, ANSWERS_WHEN, SIMILAR_HIGH, SIMILAR_MID, VALIDATED; index of headers; fixed HIGH/MID rubric.</li>
+      </ul>
+
+      <div class="art-h3">Roadmap</div>
+      <div class="tier-grid">
+        <div class="tier-row header">
+          <span>Item</span><span>What</span><span>Status</span><span>Why</span>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>ckp lint</code></div>
+          <div class="tier-cell">Reference linter: caps, orphans, anchors, hashes, cycles</div>
+          <div class="tier-cell"><span class="status">planned</span></div>
+          <div class="tier-cell">Makes maintenance independent of agent discipline</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><code>ckp route</code></div>
+          <div class="tier-cell">Prints which files and levels a query would load, and why</div>
+          <div class="tier-cell"><span class="status">planned</span></div>
+          <div class="tier-cell">Debug routing before trusting it</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">MCP server</div>
+          <div class="tier-cell">Exposes route, read-at-level and log-miss as tools for any agent</div>
+          <div class="tier-cell"><span class="status">planned</span></div>
+          <div class="tier-cell">Try CKP on an existing codebase in minutes</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">Benchmark v2</div>
+          <div class="tier-cell">Gold set, six environments, blind grading, several models</div>
+          <div class="tier-cell"><span class="status">planned</span></div>
+          <div class="tier-cell">Turn the v1 direction into measured rates</div>
+        </div>
       </div>
 
     </div>
@@ -1113,7 +1478,7 @@ Questo step è parte del task. Non chiudere senza averlo completato.</span></cod
       <span class="ed-footer__text">
         CKP LLM — Compiled Knowledge Pattern &mdash;
         <strong style="color:var(--text-muted)">Alessandro Marocchini</strong>
-        &mdash; 20 May 2026
+        &mdash; v1 20 May 2026 &middot; v2 3 Dec 2026
       </span>
       <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
          class="ed-footer__link" target="_blank" rel="noopener">
