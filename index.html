@@ -1035,8 +1035,10 @@ This step is part of the task. It is not optional.
       <span class="section-number">07 — Benchmarks</span>
       <h2>Measured results on<br />a real codebase.</h2>
 
-      <p>These figures measure <strong>CKP v1</strong>. The v2 additions have not been benchmarked yet; the protocol for doing so is described at the end of this section.</p>
-      <p>The following benchmark was run on a real NestJS codebase (Mentat — a civic intelligence platform) using Claude Sonnet. Two environments were compared: Environment A loaded all knowledge files with no routing (no CKP); Environment B used full CKP routing. Each of 5 queries was run 3 times per environment.</p>
+      <p>This section now reports <strong>two benchmarks</strong>: a <strong>CKP v1</strong> accuracy-and-token run (May 2026), and a new <strong>CKP v2 routing-and-token pilot</strong> (December 2026) that isolates what v2 adds. The full v2 protocol — blind grading, six environments, several models — is still in progress at the end of this section.</p>
+      <p>The v1 benchmark was run on a real NestJS codebase (Mentat — a civic intelligence platform) using Claude Sonnet. Two environments were compared: Environment A loaded all knowledge files with no routing (no CKP); Environment B used full CKP routing. Each of 5 queries was run 3 times per environment.</p>
+
+      <div class="art-h3">CKP v1 — accuracy and token cost (May 2026)</div>
 
       <div class="ed-stats" style="margin: 3rem 0;">
         <div class="ed-stat">
@@ -1135,16 +1137,124 @@ This step is part of the task. It is not optional.
       </div>
       <p>Based on 3,182 tokens saved per query. Model: Claude Sonnet (Thinking). Date: 2026-05-20. Input tokens only, no prompt caching on either side — with caching enabled on both, the absolute saving would be smaller.</p>
 
-      <div class="art-h3">What this benchmark does not prove yet</div>
+      <div class="art-h3">CKP v2 — routing and token pilot <span class="v2">new</span></div>
+      <p>December 2026 pilot on the same real Mentat knowledge base, now 16 files. Unlike the v1 run, it measures the two v2 contributions separately and does <strong>not</strong> measure answer accuracy. Routing is deterministic; token counts use the same <code>chars/4</code> estimator as above. The source knowledge base was left untouched: the v2 headers were generated in a separate benchmark corpus.</p>
+      <p>Setup: 16 files (156,721 characters ≈ 39,188 tokens of body) and 24 labelled queries — 14 in-domain, 5 alias/paraphrase, 1 TLDR-fallback, 1 look-alike, 3 out-of-domain — run through six environments from “load everything” to full CKP v2 (02a + 02b at L1).</p>
+
+      <div class="ed-stats" style="margin: 3rem 0;">
+        <div class="ed-stat">
+          <span class="ed-stat__number">90.4%</span>
+          <span class="ed-stat__label">Token reduction vs no CKP</span>
+        </div>
+        <div class="ed-stat">
+          <span class="ed-stat__number">71.1%</span>
+          <span class="ed-stat__label">Token reduction vs CKP v1</span>
+        </div>
+        <div class="ed-stat">
+          <span class="ed-stat__number">82.1%</span>
+          <span class="ed-stat__label">Routing precision · 100% recall</span>
+        </div>
+        <div class="ed-stat">
+          <span class="ed-stat__number">4/4</span>
+          <span class="ed-stat__label">Out-of-domain handled (v1: 2/4)</span>
+        </div>
+      </div>
+
+      <div class="art-h3">Tokens, file selection and routing quality</div>
+      <div class="tier-grid">
+        <div class="tier-row header">
+          <span>Environment</span><span>Tokens / query</span><span>Files</span><span>Precision · Recall · F1</span>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">No CKP</div>
+          <div class="tier-cell">39,188</div>
+          <div class="tier-cell">16.0</div>
+          <div class="tier-cell">19.4% · 100% · 32.1%</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">CKP v1</div>
+          <div class="tier-cell">13,102</div>
+          <div class="tier-cell">4.0</div>
+          <div class="tier-cell">60.2% · 82.5% · 64.5%</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">v2 02a — full bodies</div>
+          <div class="tier-cell">12,389</div>
+          <div class="tier-cell">2.8</div>
+          <div class="tier-cell">77.1% · 95.0% · 83.9%</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">v2 02a+02b — full bodies</div>
+          <div class="tier-cell">12,706</div>
+          <div class="tier-cell">2.9</div>
+          <div class="tier-cell">82.1% · 100% · 88.9%</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">v2 02a — L1</div>
+          <div class="tier-cell">3,767</div>
+          <div class="tier-cell">2.8</div>
+          <div class="tier-cell">77.1% · 95.0% · 83.9%</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><strong>v2 02a+02b — L1</strong></div>
+          <div class="tier-cell"><strong>3,781</strong></div>
+          <div class="tier-cell"><strong>2.9</strong></div>
+          <div class="tier-cell" style="color:var(--accent)"><strong>82.1% · 100% · 88.9%</strong></div>
+        </div>
+      </div>
+      <p>Out-of-domain queries (Stripe billing, LLM tokenization, firewall/DDoS) are counted correct only when no file beyond the index is loaded: 4/4 with v2, 2/4 with v1. On v1, <code>NOT_WHEN</code> was absent, so look-alike keywords pulled unrelated modules into context.</p>
+
+      <div class="art-h3">The two v2 gains are separable</div>
+      <div class="tier-grid">
+        <div class="tier-row header">
+          <span>Component</span><span>Token effect</span><span>Reading</span><span>Routing quality</span>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">Routing v2 vs v1, same full bodies</div>
+          <div class="tier-cell">−3.0%</div>
+          <div class="tier-cell">quality win</div>
+          <div class="tier-cell">precision 60.2% → 82.1%, recall 82.5% → 100%, out-of-domain 2/4 → 4/4</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell">L1 (KEY_FACTS) vs full body, same routing</div>
+          <div class="tier-cell">−70.2%</div>
+          <div class="tier-cell">token win</div>
+          <div class="tier-cell">unchanged</div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-cell"><strong>Total v2 L1 vs v1</strong></div>
+          <div class="tier-cell"><strong>−71.1%</strong></div>
+          <div class="tier-cell"><strong>combined</strong></div>
+          <div class="tier-cell"><strong>F1 64.5% → 88.9%</strong></div>
+        </div>
+      </div>
+
+      <div class="ed-callout">
+        <span class="ed-callout__title">What the pilot shows</span>
+        <p>Routing v2 barely changes token cost (~3%) but is where precision, recall and out-of-domain behaviour improve — <code>ALIASES</code> recover user phrasings ("slogged out after 15 minutes"), <code>NOT_WHEN</code> stops look-alikes, and the TLDR fallback recovers the last 5% of recall at +0.4% tokens. Reading <code>KEY_FACTS</code> at L1 instead of whole files is what removes ~70% of the tokens. <strong>Routing improves quality; progressive disclosure improves cost.</strong></p>
+      </div>
+
+      <div class="art-h3">Limits of the v2 pilot</div>
       <ul class="rules">
-        <li data-n="—">One codebase, 5 queries, 3 runs each: 15 answers per environment. Enough to show a direction, not to establish a rate.</li>
-        <li data-n="—">The 30-file row is a projection, not a measurement.</li>
-        <li data-n="—">The baseline is "load everything". It is not compared with RAG, with a cached baseline, or with an LLM choosing files from the index without keywords.</li>
-        <li data-n="—">Routing precision and recall were not measured separately from answer quality.</li>
-        <li data-n="—">One model. Consistency of the rubric across LLMs is claimed, not measured.</li>
+        <li data-n="—">n = 24 queries, one codebase, one model: a direction, not a rate with confidence intervals.</li>
+        <li data-n="—">Routing and tokens only; answer accuracy and hallucination are not measured here.</li>
+        <li data-n="—"><code>ALIASES</code>, <code>NOT_WHEN</code>, <code>KEY_FACTS</code> and the gold set were authored by one person; an independent annotator is still needed.</li>
+        <li data-n="—">L2 (<code>SECTIONS</code>) was not exercised; the L1 saving is an optimistic lower bound for queries that need a section or the full file.</li>
+        <li data-n="—">Token counts are <code>chars/4</code> estimates, not provider-native counts.</li>
       </ul>
 
-      <div class="art-h3">Benchmark v2 protocol <span class="v2">planned</span></div>
+      <div class="art-h3">What these benchmarks do not prove yet</div>
+      <ul class="rules">
+        <li data-n="—">One codebase; v1 used 5 queries × 3 runs, the v2 pilot uses 24 queries. Both show a direction, not an established rate.</li>
+        <li data-n="—">The 30-file row in the v1 table is a projection, not a measurement.</li>
+        <li data-n="—">The baseline is "load everything". Neither run compares with RAG, with a cached baseline, or with an LLM choosing files from the index without keywords.</li>
+        <li data-n="—">Routing precision and recall were not measured in the v1 run; the v2 pilot measures them separately, but on a single codebase and a single model.</li>
+        <li data-n="—">The v2 pilot does not measure answer accuracy or hallucination; blind grading across models is still planned.</li>
+        <li data-n="—">One model per run. Consistency of the rubric across LLMs is claimed, not measured.</li>
+      </ul>
+
+      <div class="art-h3">Benchmark v2 protocol <span class="v2">in progress</span></div>
+      <p>The pilot above partially covers steps 01–02. Steps 03–05 remain open.</p>
       <div class="art-flow">
         <div class="art-flow-step">
           <span class="art-flow-num">01</span>
@@ -1463,8 +1573,8 @@ Questo step è parte del task. Non chiudere senza averlo completato.</span></cod
         </div>
         <div class="tier-row">
           <div class="tier-cell">Benchmark v2</div>
-          <div class="tier-cell">Gold set, six environments, blind grading, several models</div>
-          <div class="tier-cell"><span class="status">planned</span></div>
+          <div class="tier-cell">Gold set, six environments, blind grading, several models — routing/token pilot done, accuracy pending</div>
+          <div class="tier-cell"><span class="status">in progress</span></div>
           <div class="tier-cell">Turn the v1 direction into measured rates</div>
         </div>
       </div>
